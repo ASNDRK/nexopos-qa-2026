@@ -1,0 +1,17 @@
+{
+  "name": "nexopos-qa-tests",
+  "version": "1.0.0",
+  "description": "Suite de pruebas automatizadas E2E para NexoPos - Caso Práctico QA 2026",
+  "scripts": {
+    "test": "npx playwright test",
+    "test:headed": "npx playwright test --headed",
+    "test:report": "npx playwright show-report",
+    "test:auth": "npx playwright test tests/playwright/auth/",
+    "test:products": "npx playwright test tests/playwright/products/",
+    "test:sales": "npx playwright test tests/playwright/sales/",
+    "test:security": "npx playwright test tests/playwright/security/"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.44.0"
+  }
+}

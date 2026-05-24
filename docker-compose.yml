@@ -1,0 +1,65 @@
+version: "3.8"
+
+services:
+  # ─── Base de datos MySQL ───────────────────────────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: nexopos_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: nexopos
+      MYSQL_USER: nexopos
+      MYSQL_PASSWORD: nexopos123
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  # ─── Aplicación NexoPos (construida desde código fuente) ──────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nexopos_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: nexopos
+      DB_USERNAME: nexopos
+      DB_PASSWORD: nexopos123
+      APP_URL: http://localhost:8000
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: "base64:th4XMHJYrz2jjISZofwEhE+QToREtko/BFlAXbXDBjY="
+    ports:
+      - "8000:80"
+    volumes:
+      - app_storage:/var/www/html/storage
+
+  # ─── PHPMyAdmin ────────────────────────────────────────────────────────────
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: nexopos_phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+      PMA_USER: nexopos
+      PMA_PASSWORD: nexopos123
+    ports:
+      - "8080:80"
+
+volumes:
+  db_data:
+  app_storage:
